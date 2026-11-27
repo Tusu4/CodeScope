@@ -1,0 +1,43 @@
+%%{init: {'theme':'neutral','themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'15px'}}}%%
+flowchart LR
+    guest["«actor»<br/>Guest"]
+    user["«actor»<br/>Registered User"]
+    llm["«actor»<br/>LLM Provider<br/>(Phase 2)"]
+    user -->|"is a"| guest
+    subgraph SYS["CodeScope System"]
+        UC1([Register])
+        UC2([Log in])
+        UC3([View dashboard])
+        UC4([Explore samples and demos])
+        UC5([Write Python code])
+        UC6([Run and visualize code])
+        UC7([Step through execution])
+        UC8([Inspect variables])
+        UC9([View error explanation])
+        UC10([Save debug session])
+        UC11([View saved sessions])
+        UC12([Get AI fix hint])
+        UC13([Validate input])
+        UC14([Sanitize code])
+        UC15([Trace execution])
+    end
+    guest --- UC3
+    guest --- UC4
+    guest --- UC5
+    guest --- UC6
+    guest --- UC7
+    guest --- UC9
+    guest --- UC1
+    user --- UC2
+    user --- UC10
+    user --- UC11
+    UC12 --- llm
+    UC6 -.->|"«include»"| UC13
+    UC6 -.->|"«include»"| UC14
+    UC6 -.->|"«include»"| UC15
+    UC7 -.->|"«extend»"| UC6
+    UC8 -.->|"«extend»"| UC7
+    UC9 -.->|"«extend»"| UC6
+    UC12 -.->|"«extend»"| UC9
+    UC10 -.->|"«extend»"| UC6
+    UC2 -.->|"«include»"| UC3

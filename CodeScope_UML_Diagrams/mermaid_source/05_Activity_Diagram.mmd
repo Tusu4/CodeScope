@@ -1,0 +1,48 @@
+%%{init: {'theme':'neutral','themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'15px'}}}%%
+stateDiagram-v2
+    direction TB
+    [*] --> TypeCode
+    TypeCode : Student types or pastes Python code
+    TypeCode --> PreValidate
+    PreValidate : Client-side check - does it look like code?
+    state isCode <<choice>>
+    PreValidate --> isCode
+    isCode --> WarnBanner : plain text
+    WarnBanner : Show warning banner
+    WarnBanner --> TypeCode
+    isCode --> SendRequest : looks like code
+    SendRequest : POST /api/v1/execution/run
+    SendRequest --> Sanitize
+    Sanitize : Parse AST and check security rules
+    state isSafe <<choice>>
+    Sanitize --> isSafe
+    isSafe --> Reject : forbidden code or syntax error
+    Reject : Return 400 with message
+    Reject --> ShowReject
+    ShowReject : Show rejection and syntax error card
+    ShowReject --> [*]
+    isSafe --> RunSandbox : allowed
+    RunSandbox : Run in sandbox with time and memory limits
+    RunSandbox --> Trace
+    Trace : Record a frame after every line
+    state isFailed <<choice>>
+    Trace --> isFailed
+    isFailed --> Success : finished normally
+    Success : Return success and all frames
+    isFailed --> Halt : exception or step limit
+    Halt : Return error_halt, frames up to failure, traceback
+    state fork1 <<fork>>
+    Halt --> fork1
+    fork1 --> Explain
+    fork1 --> AIHint
+    Explain : Build plain-English why and fix
+    AIHint : Ask LLM for a fix hint (Phase 2)
+    state join1 <<join>>
+    Explain --> join1
+    AIHint --> join1
+    join1 --> Render
+    Success --> Render
+    Render : Store frames and draw the first step
+    Render --> Explore
+    Explore : Step, play, pause and inspect variables
+    Explore --> [*]

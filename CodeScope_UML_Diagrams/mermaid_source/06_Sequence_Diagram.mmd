@@ -1,0 +1,53 @@
+%%{init: {'theme':'neutral','themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'15px'}}}%%
+sequenceDiagram
+    autonumber
+    actor S as Student
+    participant UI as WorkspacePage
+    participant V as ASTValidator
+    participant ES as ExecutionService
+    participant API as ExecutionController
+    participant SAN as ASTSanitizer
+    participant TR as ExecutionTracer
+    participant EX as ErrorExplainer
+    participant ST as ExecutionStore
+    participant CV as DomainCanvas
+    participant LLM as LLMEngine (Phase 2)
+    S->>UI: Type code and click Run and Debug
+    UI->>V: validateCodeInput(code)
+    alt not code
+        V-->>UI: invalid
+        UI-->>S: Show ASTWarningBanner
+    else looks like code
+        V-->>UI: valid
+        UI->>ES: executeCode(code, domainHint)
+        ES->>API: POST /api/v1/execution/run
+        API->>SAN: validate(code)
+        alt rejected
+            SAN-->>API: ASTValidationError
+            API-->>ES: 400 ast_rejected
+            ES-->>UI: rejection message
+            UI-->>S: Show rejection and syntax error card
+        else accepted
+            SAN-->>API: ok and detected_domain
+            API->>TR: trace_execution(code)
+            loop every executed line
+                TR->>TR: record StepFrame
+            end
+            alt finished normally
+                TR-->>API: success and frames
+            else exception or step limit
+                TR-->>API: error_halt, frames and error
+                API->>EX: explain(error)
+                EX-->>API: plain_why and plain_fix
+            end
+            API-->>ES: ExecutionResult
+            ES->>ST: setExecutionResult(result)
+            ST->>CV: render(frames[currentStepIndex])
+            CV-->>S: Draw data structure
+            opt error and AI enabled
+                ST->>API: POST /api/v1/llm/diagnose
+                API->>LLM: diagnose(code, error, state)
+                LLM-->>ST: fix hint (async)
+            end
+        end
+    end

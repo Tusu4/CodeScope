@@ -1,0 +1,24 @@
+%%{init: {'theme':'neutral','themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'15px'}}}%%
+flowchart LR
+    S[":Student"]
+    UI[":WorkspacePage"]
+    V[":ASTValidator"]
+    ES[":ExecutionService"]
+    API[":ExecutionController"]
+    SAN[":ASTSanitizer"]
+    TR[":ExecutionTracer"]
+    EX[":ErrorExplainer"]
+    ST[":ExecutionStore"]
+    CV[":ArrayCanvas"]
+    S -->|"1: clickRun()"| UI
+    UI -->|"2: validateCodeInput(code)"| V
+    UI -->|"3: executeCode(code)"| ES
+    ES -->|"4: POST /execution/run"| API
+    API -->|"5: validate(code)"| SAN
+    API -->|"6: trace_execution(code)"| TR
+    TR -->|"6.1: recordFrame() for each line"| TR
+    API -->|"7: explain(error) if error"| EX
+    API -->|"8: ExecutionResult"| ES
+    ES -->|"9: setExecutionResult(result)"| ST
+    ST -->|"10: render(frame)"| CV
+    CV -->|"11: show structure and error"| S

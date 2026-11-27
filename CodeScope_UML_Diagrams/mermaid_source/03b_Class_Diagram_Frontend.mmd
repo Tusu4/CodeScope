@@ -1,0 +1,85 @@
+%%{init: {'theme':'neutral','themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'15px'}}}%%
+classDiagram
+    direction TB
+    class WorkspacePage {
+        <<page>>
+        +handleRun()
+    }
+    class CodeEditor {
+        +code str
+        +highlightLine(line, isError)
+    }
+    class ASTValidator {
+        <<utility>>
+        +validateCodeInput(code) ValidationResult
+    }
+    class ASTWarningBanner {
+        +message str
+    }
+    class ExecutionService {
+        <<service>>
+        +executeCode(code, domainHint) ExecutionResponse
+    }
+    class ExecutionStore {
+        <<Zustand store>>
+        +frames list
+        +currentStepIndex int
+        +isPlaying bool
+        +speedMs int
+        +errorState ExecutionError
+        +setExecutionResult(result)
+        +nextStep()
+        +prevStep()
+        +togglePlay()
+        +setStepIndex(i)
+        +reset()
+    }
+    class DebugControls {
+        +play()
+        +pause()
+        +stepForward()
+        +stepBackward()
+        +setSpeed(ms)
+    }
+    class VariableInspector {
+        +frame StepFrame
+    }
+    class ErrorHaltBadge {
+        +error ExecutionError
+    }
+    class DomainCanvas {
+        <<abstract>>
+        +render(frame)
+    }
+    class ArrayCanvas
+    class StackCanvas
+    class QueueCanvas
+    class LinkedListCanvas
+    class TreeCanvas
+    class GraphCanvas
+    class DPMatrixCanvas
+    class AuthStore {
+        <<Zustand store>>
+        +token str
+        +login()
+        +logout()
+    }
+    WorkspacePage *-- CodeEditor
+    WorkspacePage *-- ASTWarningBanner
+    WorkspacePage *-- DebugControls
+    WorkspacePage *-- VariableInspector
+    WorkspacePage *-- ErrorHaltBadge
+    WorkspacePage *-- DomainCanvas
+    WorkspacePage ..> ASTValidator : checks input
+    WorkspacePage ..> ExecutionService : sends code
+    WorkspacePage ..> ExecutionStore : reads and updates
+    DebugControls ..> ExecutionStore : controls playback
+    ExecutionService ..> ExecutionStore : stores result
+    ExecutionService ..> AuthStore : reads token
+    DomainCanvas <|-- ArrayCanvas
+    DomainCanvas <|-- StackCanvas
+    DomainCanvas <|-- QueueCanvas
+    DomainCanvas <|-- LinkedListCanvas
+    DomainCanvas <|-- TreeCanvas
+    DomainCanvas <|-- GraphCanvas
+    DomainCanvas <|-- DPMatrixCanvas

@@ -1,0 +1,112 @@
+%%{init: {'theme':'neutral','themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'15px'}}}%%
+classDiagram
+    direction LR
+    class ExecutionController {
+        <<endpoint>>
+        +run_code(request) ExecutionResult
+    }
+    class ASTSanitizer {
+        <<service>>
+        +DISALLOWED_IMPORTS set
+        +DISALLOWED_BUILTINS set
+        +validate(code) void
+        +detect_domain(code) str
+    }
+    class ASTValidationError {
+        +message str
+        +blocked_node str
+    }
+    class SandboxRunner {
+        <<service>>
+        +timeout_s int
+        +memory_mb int
+        +run(code, max_steps) ExecutionResult
+    }
+    class ExecutionTracer {
+        <<service>>
+        -frames_log list
+        -max_steps int
+        +trace_calls(frame, event, arg)
+        +trace_execution(code) ExecutionResult
+    }
+    class ErrorExplainer {
+        <<service>>
+        +explain(error) ExecutionError
+    }
+    class LLMEngine {
+        <<service, Phase 2>>
+        +diagnose(code, error, state) Diagnosis
+    }
+    class ExecutionRequest {
+        +code str
+        +domain_hint str
+        +max_steps int
+    }
+    class ExecutionResult {
+        +status str
+        +total_steps int
+        +detected_domain str
+    }
+    class StepFrame {
+        +step int
+        +line int
+        +event str
+        +variables dict
+        +stack list
+        +stdout str
+    }
+    class ExecutionError {
+        +line int
+        +exception_type str
+        +message str
+        +traceback str
+        +last_valid_variables dict
+        +plain_why str
+        +plain_fix str
+    }
+    class AuthService {
+        <<service>>
+        +hash_password(pw) str
+        +verify_password(pw, hash) bool
+        +create_token(user) str
+        +decode_token(token) User
+    }
+    class User {
+        +id int
+        +email str
+        +username str
+        +password_hash str
+        +created_at datetime
+    }
+    class WorkspaceSession {
+        +id int
+        +title str
+        +domain str
+        +created_at datetime
+    }
+    class CodeSnapshot {
+        +id int
+        +version int
+        +code str
+        +saved_at datetime
+    }
+    class SessionRepository {
+        <<repository>>
+        +save(session)
+        +get(id) WorkspaceSession
+        +list_for_user(user) list
+    }
+    ExecutionController ..> ExecutionRequest : receives
+    ExecutionController --> ASTSanitizer : 1. validates with
+    ExecutionController --> SandboxRunner : 2. runs with
+    ExecutionController --> ErrorExplainer : 3. explains with
+    ExecutionController ..> LLMEngine : optional hint
+    ASTSanitizer ..> ASTValidationError : throws
+    SandboxRunner --> ExecutionTracer : uses
+    ExecutionTracer ..> ExecutionResult : creates
+    ExecutionResult "1" *-- "0..*" StepFrame
+    ExecutionResult "1" o-- "0..1" ExecutionError
+    AuthService ..> User : issues token for
+    User "1" --> "0..*" WorkspaceSession : owns
+    WorkspaceSession "1" *-- "1..*" CodeSnapshot
+    SessionRepository ..> WorkspaceSession : stores

@@ -1,0 +1,49 @@
+%%{init: {'theme':'neutral','themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'15px'}}}%%
+classDiagram
+    direction LR
+    class u1["u1 : User"] {
+        id = 1
+        username = student01
+    }
+    class s1["s1 : WorkspaceSession"] {
+        id = 7
+        title = Stack underflow demo
+        domain = array
+    }
+    class c1["c1 : CodeSnapshot"] {
+        id = 12
+        version = 1
+        code = stack=[5]; pop(); pop()
+    }
+    class r1["r1 : ExecutionResult"] {
+        status = error_halt
+        total_steps = 3
+        detected_domain = array
+    }
+    class f1["f1 : StepFrame"] {
+        step = 1
+        line = 1
+        variables = stack: [5]
+    }
+    class f2["f2 : StepFrame"] {
+        step = 2
+        line = 2
+        variables = stack: []
+    }
+    class e1["e1 : ExecutionError"] {
+        line = 3
+        exception_type = IndexError
+        message = pop from empty list
+        plain_fix = Check the stack is not empty before pop
+    }
+    class st1["st1 : ExecutionStore"] {
+        currentStepIndex = 2
+        isPlaying = false
+    }
+    u1 --> s1 : owns
+    s1 --> c1 : contains
+    c1 --> r1 : run as
+    r1 --> f1 : frames
+    r1 --> f2 : frames
+    r1 --> e1 : error
+    st1 ..> r1 : holds

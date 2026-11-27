@@ -1,0 +1,23 @@
+%%{init: {'theme':'neutral','themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'15px'}}}%%
+flowchart TB
+    subgraph CLIENT["«device» Student computer"]
+        BROWSER["«execution environment»<br/>Web browser"]
+    end
+    subgraph AWS["«cloud» AWS (Phase 4 target)"]
+        CF["«node» CloudFront CDN"]
+        S3["«node» S3 bucket<br/>React build"]
+        GW["«node» API Gateway<br/>token-bucket rate limiting"]
+        subgraph ECS["«cluster» ECS Fargate"]
+            APIT["«container»<br/>FastAPI service tasks"]
+            WRK["«container»<br/>ephemeral sandbox workers<br/>(3 s timeout, 128 MB)"]
+        end
+        RDS[("«database»<br/>RDS PostgreSQL")]
+    end
+    LLM["«external system»<br/>LLM provider"]
+    BROWSER -->|"HTTPS"| CF
+    CF --> S3
+    BROWSER -->|"HTTPS JSON"| GW
+    GW --> APIT
+    APIT -->|"runs code in"| WRK
+    APIT -->|"SQL"| RDS
+    APIT -.->|"HTTPS"| LLM

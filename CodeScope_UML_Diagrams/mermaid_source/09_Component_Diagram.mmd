@@ -1,0 +1,43 @@
+%%{init: {'theme':'neutral','themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'15px'}}}%%
+flowchart LR
+    subgraph FE["Frontend - React + TypeScript"]
+        ED["«component»<br/>Code Editor (Monaco)"]
+        VAL["«component»<br/>Input Validator"]
+        SVC["«component»<br/>API Client (Axios)"]
+        STORE["«component»<br/>Execution Store (Zustand)"]
+        CAN["«component»<br/>Visual Canvases"]
+        CTRL["«component»<br/>Debug Controls and<br/>Variable Inspector"]
+        BADGE["«component»<br/>Error Halt Badge"]
+    end
+    subgraph BE["Backend - FastAPI"]
+        ROUTER["«component»<br/>API Router /api/v1"]
+        AUTH["«component»<br/>Auth Module (JWT)"]
+        EXE["«component»<br/>Execution Endpoint"]
+        SAN["«component»<br/>AST Sanitizer"]
+        SBX["«component»<br/>Sandbox Runner"]
+        TRC["«component»<br/>State Tracer"]
+        EXPL["«component»<br/>Error Explainer"]
+        LLMC["«component»<br/>LLM Engine (Phase 2)"]
+        REPO["«component»<br/>Session Repository"]
+    end
+    DB[("Database<br/>SQLite / PostgreSQL")]
+    LLMX["«external»<br/>LLM Provider"]
+    ED -->|"code text"| VAL
+    VAL -->|"valid code"| SVC
+    SVC -->|"REST: POST /execution/run"| ROUTER
+    SVC -->|"REST: /auth/login"| ROUTER
+    SVC -->|"frames and error"| STORE
+    STORE -->|"current frame"| CAN
+    STORE -->|"playback state"| CTRL
+    STORE -->|"error state"| BADGE
+    ROUTER --> AUTH
+    ROUTER --> EXE
+    EXE -->|"validate()"| SAN
+    EXE -->|"run()"| SBX
+    SBX --> TRC
+    EXE -->|"explain()"| EXPL
+    EXE -.->|"diagnose()"| LLMC
+    EXE --> REPO
+    AUTH --> REPO
+    REPO -->|"SQL"| DB
+    LLMC -.->|"HTTPS"| LLMX

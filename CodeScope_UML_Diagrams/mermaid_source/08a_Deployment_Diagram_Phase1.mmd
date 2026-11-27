@@ -1,0 +1,23 @@
+%%{init: {'theme':'neutral','themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'15px'}}}%%
+flowchart TB
+    subgraph CLIENT["«device» Student computer"]
+        subgraph BROWSER["«execution environment» Web browser"]
+            SPA["«artifact»<br/>React SPA<br/>(Monaco, Zustand)"]
+        end
+    end
+    subgraph HOST["«device» Developer laptop or server - Docker Compose"]
+        subgraph FE["«container» frontend (Nginx :5173)"]
+            STATIC["«artifact»<br/>dist/ static files"]
+        end
+        subgraph BE["«container» backend (Uvicorn :8000)"]
+            API["«component»<br/>FastAPI application"]
+            RUN["«process»<br/>sandbox runner<br/>(time and memory limits)"]
+        end
+        DB[("«database»<br/>SQLite file")]
+    end
+    LLM["«external system»<br/>LLM provider (Phase 2)"]
+    SPA -->|"HTTP: load app"| STATIC
+    SPA -->|"HTTPS JSON: /api/v1"| API
+    API -->|"spawns"| RUN
+    API -->|"SQL"| DB
+    API -.->|"HTTPS (optional)"| LLM

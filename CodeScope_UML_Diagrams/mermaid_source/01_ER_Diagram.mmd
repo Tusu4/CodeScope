@@ -1,0 +1,66 @@
+%%{init: {'theme':'neutral','themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'15px'}}}%%
+erDiagram
+    USER ||--o{ SESSION : owns
+    SESSION ||--|{ CODE_SNAPSHOT : contains
+    CODE_SNAPSHOT ||--o{ EXECUTION_RUN : "is run as"
+    EXECUTION_RUN ||--o| EXECUTION_ERROR : "may end with"
+    EXECUTION_RUN ||--o| AI_DIAGNOSIS : "may receive (Phase 2)"
+    USER {
+        int id PK
+        string email UK
+        string username UK
+        string password_hash
+        datetime created_at
+    }
+    SESSION {
+        int id PK
+        int user_id FK
+        string title
+        string domain
+        datetime created_at
+        datetime updated_at
+    }
+    CODE_SNAPSHOT {
+        int id PK
+        int session_id FK
+        int version
+        text code
+        datetime saved_at
+    }
+    EXECUTION_RUN {
+        int id PK
+        int snapshot_id FK
+        string status
+        int total_steps
+        string detected_domain
+        json frames_json
+        text stdout
+        datetime ran_at
+    }
+    EXECUTION_ERROR {
+        int id PK
+        int run_id FK
+        int line
+        string exception_type
+        text message
+        text traceback
+        json last_valid_variables
+        text plain_why
+        text plain_fix
+    }
+    AI_DIAGNOSIS {
+        int id PK
+        int run_id FK
+        text explanation
+        text suggested_fix
+        string model
+        datetime created_at
+    }
+    SAMPLE {
+        int id PK
+        string title
+        string category
+        string difficulty
+        text code
+        boolean has_error
+    }
