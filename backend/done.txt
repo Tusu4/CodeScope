@@ -1,0 +1,36 @@
+#Run & Test Instructions 
+
+PowerShell
+@'
+
+---
+## Running & Testing the Backend (Phase 1)
+
+### 1. Setup Virtual Environment & Dependencies
+
+```powershell
+cd backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env```
+
+
+2. Start the FastAPI Server
+
+```PowerShell
+uvicorn app.main:app --reload --port 8000
+```
+
+3. Test the Execution Engine
+Health Check: Open http://127.0.0.1:8000/health (should return {"status": "ok"}).
+
+Interactive API Docs: Open http://127.0.0.1:8000/docs and expand POST /api/v1/execute.
+
+Sample Payload (click Try it out and paste this):
+
+JSON
+{
+  "code": "arr = [5, 2, 8, 1]\narr.sort()\nprint(arr)",
+  "stdin_inputs": []
+}
