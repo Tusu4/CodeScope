@@ -174,6 +174,7 @@ Invoke-RestMethod -Uri "[http://127.0.0.1:8000/api/v1/sessions/](http://127.0.0.
 
 ```cmd
 cd C:\Users\tusha\Desktop\CodeScope
+cd C:\Users\tusha\Desktop\CodeScope
 git status
 git pull --rebase origin main
 git add .

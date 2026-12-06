@@ -1,0 +1,29 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+# state_tracer imports the Pydantic-based schemas and settings, so these two are required.
+RUN pip install pydantic pydantic-settings
+
+RUN groupadd --system --gid 10001 sandbox \
+ && useradd --system --uid 10001 --gid sandbox --no-create-home --shell /usr/sbin/nologin sandbox
+
+WORKDIR /sandbox
+
+# Empty package markers are generated here so the image never depends on your local __init__.py files.
+RUN mkdir -p app/core app/schemas app/services app/sandbox \
+ && touch app/__init__.py app/core/__init__.py app/schemas/__init__.py \
+          app/services/__init__.py app/sandbox/__init__.py
+
+COPY app/core/config.py app/core/config.py
+COPY app/schemas/execution.py app/schemas/execution.py
+COPY app/services/ast_sanitizer.py app/services/ast_sanitizer.py
+COPY app/services/state_tracer.py app/services/state_tracer.py
+COPY app/sandbox/runner.py app/sandbox/runner.py
+
+USER sandbox
+
+ENTRYPOINT ["python", "-m", "app.sandbox.runner"]
