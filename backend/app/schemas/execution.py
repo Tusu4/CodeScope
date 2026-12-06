@@ -45,3 +45,7 @@ class ExecutionResponse(BaseModel):
         default=None,
         description="Contains 'type', 'message' and 'line' when execution fails.",
     )
+    session_id: str | None = Field(
+        default=None,
+        description="ID of the saved run, or null if it could not be persisted.",
+    )

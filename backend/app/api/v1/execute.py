@@ -1,16 +1,17 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.database import get_db
 from app.schemas.execution import ExecutionRequest, ExecutionResponse
 from app.services.ast_sanitizer import CodeRejectedError, validate_code
+from app.services.session_service import save_execution
 from app.services.state_tracer import ExecutionTracer
 
 router = APIRouter()
 
 
-@router.post("/execute", response_model=ExecutionResponse)
-def execute_code(request: ExecutionRequest) -> ExecutionResponse:
-    # Plain `def` so FastAPI runs this in its threadpool and the event loop stays free.
+def _run_execution(request: ExecutionRequest) -> ExecutionResponse:
     try:
         validate_code(request.code)
     except CodeRejectedError as exc:
@@ -28,3 +29,12 @@ def execute_code(request: ExecutionRequest) -> ExecutionResponse:
         final_output=result.final_output,
         error=result.error,
     )
+
+
+@router.post("/execute", response_model=ExecutionResponse)
+def execute_code(
+    request: ExecutionRequest, db: Session = Depends(get_db)
+) -> ExecutionResponse:
+    response = _run_execution(request)
+    response.session_id = save_execution(db, request, response)
+    return response
