@@ -118,3 +118,70 @@ Before you start writing new code on your laptop, always pull the latest changes
 git pull origin main
 
 ```
+
+
+```markdown
+# CodeScope Backend Cheatsheet (Phases 1 & 2)
+
+## 1. Setup & Environment
+```cmd
+cd C:\Users\tusha\Desktop\CodeScope\backend
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+
+```
+
+## 2. Start the Backend Server
+
+```cmd
+cd C:\Users\tusha\Desktop\CodeScope\backend
+venv\Scripts\activate
+uvicorn app.main:app --reload --port 8000
+
+```
+
+* **Swagger UI (Interactive Docs):** `http://127.0.0.1:8000/docs`
+* **Health Check:** `http://127.0.0.1:8000/health`
+
+## 3. Test Phase 1 & 2 Endpoints (PowerShell)
+
+**Run & Trace Python Code (`POST /api/v1/execute`) — auto-saves to SQLite (`codescope.db`):**
+
+```powershell
+Invoke-RestMethod -Uri "[http://127.0.0.1:8000/api/v1/execute](http://127.0.0.1:8000/api/v1/execute)" `
+  -Method POST `
+  -ContentType "application/json" `
+  -Body '{"code": "numbers = [3, 1, 2]\ntotal = 0\nfor n in numbers:\n    total += n\nprint(total)\n", "stdin_inputs": []}'
+
+```
+
+**List Saved Execution History (`GET /api/v1/sessions`):**
+
+```powershell
+Invoke-RestMethod -Uri "[http://127.0.0.1:8000/api/v1/sessions](http://127.0.0.1:8000/api/v1/sessions)" -Method GET
+
+```
+
+**Replay a Single Saved Run (`GET /api/v1/sessions/{session_id}`):**
+
+```powershell
+Invoke-RestMethod -Uri "[http://127.0.0.1:8000/api/v1/sessions/](http://127.0.0.1:8000/api/v1/sessions/)<PASTE_SESSION_ID_HERE>" -Method GET
+
+```
+
+## 4. Git Sync & Push Workflow (from Project Root)
+
+```cmd
+cd C:\Users\tusha\Desktop\CodeScope
+git status
+git pull --rebase origin main
+git add .
+git commit -m "your commit message"
+git push origin main
+
+```
+
+```
+
+```
