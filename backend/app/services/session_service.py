@@ -1,11 +1,14 @@
 import logging
+from datetime import datetime, timezone
 
 from sqlalchemy import select
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, load_only
 
+from app.models.explanation import ExecutionExplanation, step_from_key
 from app.models.session import ExecutionSession
 from app.schemas.execution import ExecutionRequest, ExecutionResponse
+from app.schemas.explanation import ExplanationItem
 from app.schemas.session import SessionDetail, SessionSummary
 
 logger = logging.getLogger(__name__)
@@ -20,6 +23,9 @@ def _code_preview(code: str) -> str:
     return collapsed[:CODE_PREVIEW_LENGTH] + "..."
 
 
+# --------------------------------------------------------------------------- #
+# Execution sessions (Phase 2)
+# --------------------------------------------------------------------------- #
 def save_execution(
     db: Session, request: ExecutionRequest, response: ExecutionResponse
 ) -> str | None:
@@ -90,3 +96,95 @@ def get_session_detail(db: Session, session_id: str) -> SessionDetail | None:
         error=record.error_json,
         created_at=record.created_at,
     )
+
+
+def session_exists(db: Session, session_id: str) -> bool:
+    """Cheap existence check that does not load the large steps_json column."""
+    stmt = select(ExecutionSession.id).where(ExecutionSession.id == session_id)
+    return db.scalar(stmt) is not None
+
+
+# --------------------------------------------------------------------------- #
+# Explanation cache (Phase 4)
+# --------------------------------------------------------------------------- #
+def _explanation_stmt(session_id: str, step_key: int):
+    return select(ExecutionExplanation).where(
+        ExecutionExplanation.session_id == session_id,
+        ExecutionExplanation.step_number == step_key,
+    )
+
+
+def get_cached_explanation(
+    db: Session, session_id: str, step_key: int
+) -> ExecutionExplanation | None:
+    return db.scalar(_explanation_stmt(session_id, step_key))
+
+
+def save_explanation(
+    db: Session,
+    session_id: str,
+    step_key: int,
+    mode: str,
+    explanation: str,
+    model: str,
+) -> bool:
+    """Insert or overwrite the cached explanation for (session_id, step_key).
+
+    Returns False if the write failed. A failed cache write must not lose an explanation
+    the caller already has, so errors are logged and swallowed.
+    """
+    now = datetime.now(timezone.utc)
+
+    def _apply(record: ExecutionExplanation) -> None:
+        record.mode = mode
+        record.explanation = explanation
+        record.model = model
+        record.created_at = now
+
+    try:
+        existing = get_cached_explanation(db, session_id, step_key)
+        if existing is not None:
+            _apply(existing)
+        else:
+            record = ExecutionExplanation(session_id=session_id, step_number=step_key)
+            _apply(record)
+            db.add(record)
+        db.commit()
+        return True
+    except IntegrityError:
+        # A concurrent request inserted the same (session_id, step_number) first: update that row.
+        db.rollback()
+        try:
+            existing = get_cached_explanation(db, session_id, step_key)
+            if existing is None:
+                return False
+            _apply(existing)
+            db.commit()
+            return True
+        except SQLAlchemyError:
+            db.rollback()
+            logger.exception("Failed to update cached explanation after conflict")
+            return False
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Failed to persist explanation")
+        return False
+
+
+def list_explanations(db: Session, session_id: str) -> list[ExplanationItem]:
+    stmt = (
+        select(ExecutionExplanation)
+        .where(ExecutionExplanation.session_id == session_id)
+        .order_by(ExecutionExplanation.step_number.asc())
+    )
+    return [
+        ExplanationItem(
+            session_id=row.session_id,
+            step_number=step_from_key(row.step_number),
+            mode=row.mode,  # type: ignore[arg-type]  (validated against the Literal by Pydantic)
+            explanation=row.explanation,
+            model=row.model,
+            created_at=row.created_at,
+        )
+        for row in db.scalars(stmt).all()
+    ]

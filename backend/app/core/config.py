@@ -16,6 +16,15 @@ class Settings(BaseSettings):
     SANDBOX_CPUS: str = "0.5"
     SANDBOX_PIDS_LIMIT: int = 64
 
+    # AI explainer (Phase 4): any OpenAI-compatible /v1/chat/completions server
+    # (Ollama, LM Studio, vLLM, ...). The defaults target a local Ollama.
+    EXPLAINER_ENABLED: bool = True
+    LLM_BASE_URL: str = "http://127.0.0.1:11434/v1"
+    LLM_MODEL: str = "qwen2.5-coder:7b"
+    LLM_API_KEY: str = "ollama"
+    LLM_TIMEOUT_SECONDS: float = 20.0
+    LLM_MAX_TOKENS: int = 450
+
     model_config = SettingsConfigDict(
         case_sensitive=True,
         env_file=".env",
