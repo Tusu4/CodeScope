@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    font-size: 15px;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: #fed7aa;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #f97316;
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
+  /* Thin warm scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #fdba74 transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: #fed7aa;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: #fdba74;
+    background-clip: content-box;
+    border: 2px solid transparent;
+  }
+
+  /* Orange range slider (playback scrubber) */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    background: transparent;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 8px;
+    background: linear-gradient(
+      to right,
+      #f97316 var(--fill, 0%),
+      #ffedd5 var(--fill, 0%)
+    );
+  }
+  input[type="range"]::-moz-range-track {
+    height: 6px;
+    border-radius: 8px;
+    background: #ffedd5;
+  }
+  input[type="range"]::-moz-range-progress {
+    height: 6px;
+    border-radius: 8px;
+    background: #f97316;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    margin-top: -6px;
+    height: 18px;
+    width: 18px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 3px solid #f97316;
+    box-shadow: 0 1px 4px rgba(194, 65, 12, 0.3);
+    transition: transform 150ms ease-out;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+  }
+  input[type="range"]::-moz-range-thumb {
+    height: 14px;
+    width: 14px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 3px solid #f97316;
+  }
+  input[type="range"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  /* Calm warm skeleton shimmer used for every loading state */
+  .shimmer {
+    background: linear-gradient(90deg, #ffedd5 0%, #fff7ed 45%, #ffedd5 90%);
+    background-size: 200% 100%;
+  }
+}
